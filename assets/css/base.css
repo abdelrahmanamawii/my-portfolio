@@ -1,0 +1,166 @@
+/* =====================================================================
+   Base: shared by the portfolio (/) and the pipeline page (/pipeline/)
+   Direction "Glass": Apple-style materials over a soft light field.
+   Rules followed (Apple HIG translations, see tools/README.md):
+   - system font stack (SF on Apple devices, Segoe UI Variable on Windows),
+     tracking and leading sized to the text size
+   - two layers: content sits on solid-ish "materials"; only floating
+     chrome (the nav pill, the menu sheet) uses the clearer glass
+   - motion is critically damped (no overshoot), press feedback on
+     pointer-down, transform and opacity only
+   - reduced motion, reduced transparency and increased contrast all
+     have their own fallbacks
+   Token names are kept from the previous design so both pages read them.
+   ===================================================================== */
+
+:root{
+  color-scheme:light;
+  --ground:#F5F5F7; --paper:#FFFFFF; --tone:#EDEDF0; --tone-2:#E1E1E6;
+  --rule:#D9D9DE; --rule-2:#C7C7CC;
+  --ink:#1D1D1F; --ink-2:#424245; --ink-3:#6E6E73;
+  --field:#0F1114; --field-2:#1D2025; --on-field:#F2F2EF; --on-field-2:#A7ADB7;
+  --sig:#0071E3; --sig-deep:#0058B0; --sig-text:#0066CC; --sig-soft:#E3EEFC;
+  --sig-fill:#0071E3; --sig-fill-hover:#0077ED;
+  --line:#B8BEC8; --grid:#E6E8EC; --muted-mark:#8A919C;
+  --shadow:0,0,0;
+  /* materials: content layer (thick, readable) and chrome (glass) */
+  --mat:rgba(255,255,255,.72); --mat-edge:rgba(255,255,255,.9); --mat-line:rgba(0,0,0,.06);
+  --glass:rgba(255,255,255,.58); --glass-edge:rgba(255,255,255,.75); --glass-hi:rgba(255,255,255,.9);
+  --fill:rgba(120,120,128,.12); --fill-2:rgba(120,120,128,.2);
+  --lift:0 1px 2px rgba(0,0,0,.04),0 10px 30px -14px rgba(0,0,0,.14);
+  --lift-2:0 2px 6px rgba(0,0,0,.05),0 24px 60px -24px rgba(0,0,0,.22);
+  /* the light field behind everything (from the original site's glow) */
+  --glow-1:rgba(99,133,255,.26); --glow-2:rgba(167,139,250,.22); --glow-3:rgba(255,183,140,.2);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --read:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Cascadia Mono",monospace;
+  --gut:clamp(16px,4.5vw,56px);
+  --max:1200px;
+  --r-lg:28px; --r-md:20px; --r-sm:14px;
+  /* critically damped curves: no overshoot anywhere */
+  --ease:cubic-bezier(.32,.72,0,1);
+  --spring:cubic-bezier(.32,.72,0,1);
+  --out:cubic-bezier(.16,1,.3,1);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#000000; --paper:#1C1C1E; --tone:#2C2C2E; --tone-2:#3A3A3C;
+  --rule:#38383A; --rule-2:#48484A;
+  --ink:#F5F5F7; --ink-2:#C7C7CC; --ink-3:#98989D;
+  --field:#08090B; --field-2:#17191D; --on-field:#F2F2EF; --on-field-2:#9AA1AC;
+  --sig:#2997FF; --sig-deep:#0071E3; --sig-text:#2997FF; --sig-soft:#0B2645;
+  --sig-fill:#0071E3; --sig-fill-hover:#0A7CF0;
+  --line:#424952; --grid:#23272D; --muted-mark:#6F7782;
+  --mat:rgba(28,28,30,.7); --mat-edge:rgba(255,255,255,.1); --mat-line:rgba(255,255,255,.08);
+  --glass:rgba(44,44,48,.55); --glass-edge:rgba(255,255,255,.12); --glass-hi:rgba(255,255,255,.14);
+  --fill:rgba(120,120,128,.24); --fill-2:rgba(120,120,128,.36);
+  --lift:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.6);
+  --lift-2:0 2px 6px rgba(0,0,0,.4),0 24px 60px -24px rgba(0,0,0,.75);
+  --glow-1:rgba(64,100,255,.22); --glow-2:rgba(140,100,250,.16); --glow-3:rgba(255,140,90,.1);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-color:var(--rule-2) var(--ground)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.47 var(--read);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip;font-synthesis:none;text-rendering:optimizeLegibility;isolation:isolate}
+/* the light field: fixed and still (no moving full-viewport backgrounds) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60vmax 50vmax at 4% -6%,var(--glow-1),transparent 62%),
+    radial-gradient(55vmax 45vmax at 102% 18%,var(--glow-2),transparent 62%),
+    radial-gradient(60vmax 40vmax at 18% 104%,var(--glow-3),transparent 64%)}
+::selection{background:color-mix(in srgb,var(--sig) 28%,transparent);color:inherit}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px;border-radius:6px}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.02em;font-weight:700}
+p{margin:0;text-wrap:pretty}
+img,svg,canvas{max-width:100%;display:block}
+[hidden]{display:none!important}
+.g{padding-inline:var(--gut)}
+.inner{max-width:var(--max);margin:0 auto}
+.num b,.num strong,.num .big{font-variant-numeric:tabular-nums}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--ground);padding:10px 14px;border-radius:12px;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+
+/* shared material: content cards (thick, so body text stays crisp) */
+.mat{background:var(--mat);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border-radius:var(--r-lg);box-shadow:inset 0 0 0 .5px var(--mat-line),inset 0 1px 0 var(--mat-edge),var(--lift)}
+
+/* ---------- masthead: a floating glass pill (chrome layer) ---------- */
+.head{position:sticky;top:0;z-index:30;padding-top:12px;pointer-events:none}
+.top{pointer-events:auto;display:flex;align-items:center;gap:10px 16px;min-height:56px;padding:0 8px 0 22px;border-radius:999px;
+  background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 1px 2px rgba(var(--shadow),.05);
+  transition:box-shadow .35s var(--ease),background-color .35s var(--ease)}
+.head.scrolled .top{box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 8px 28px -10px rgba(var(--shadow),.22)}
+.me{font:600 17px/1 var(--display);letter-spacing:-.015em;text-decoration:none;white-space:nowrap;view-transition-name:masthead}
+.top nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.top nav a{position:relative;white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;letter-spacing:0;padding:8px 13px;border-radius:999px;
+  transition:background-color .25s var(--ease),color .25s var(--ease)}
+.top nav a:hover{color:var(--ink);background:var(--fill)}
+.top nav a:active{background:var(--fill-2)}
+.top nav a[aria-current="true"]{color:var(--ink);background:var(--fill-2);font-weight:600}
+
+/* theme switch: an iOS-style switch, the knob carries the sun or moon */
+.theme{position:relative;flex:none;width:51px;height:31px;border:0;padding:0;border-radius:999px;background:var(--fill-2);cursor:pointer;transition:background-color .25s ease-out}
+.theme svg,.theme i{display:none}
+.theme::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .3s var(--ease),width .2s var(--ease)}
+.theme::after{content:"";position:absolute;top:10px;left:10px;width:11px;height:11px;border-radius:50%;background:#FF9F0A;transition:transform .3s var(--ease),background-color .25s,box-shadow .25s}
+:root[data-theme="dark"] .theme{background:var(--sig-fill)}
+:root[data-theme="dark"] .theme::before{transform:translateX(20px)}
+:root[data-theme="dark"] .theme::after{transform:translateX(20px);background:transparent;box-shadow:inset -3.5px -2.5px 0 0 #3A3A3C}
+.theme:active::before{width:31px}
+:root[data-theme="dark"] .theme:active::before{transform:translateX(16px)}
+
+/* ---------- buttons: Apple pills, feedback on press ---------- */
+.btn{--cap:var(--sig-fill);--cap-hover:var(--sig-fill-hover);--cap-ink:#fff;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;min-height:44px;padding:0 22px;
+  font:500 16px/1 var(--read);letter-spacing:0;text-decoration:none;cursor:pointer;white-space:nowrap;
+  background:var(--cap);color:var(--cap-ink);
+  transition:transform .1s ease-out,opacity .1s ease-out,background-color .2s ease-out}
+.btn:hover{background:var(--cap-hover)}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn svg{width:17px;height:17px;flex:none;transition:transform .3s var(--ease)}
+.btn:hover svg.go{transform:translateX(3px)}
+.btn:hover svg.down{transform:translateY(2px)}
+.btn.sig{--cap:var(--sig-fill);--cap-hover:var(--sig-fill-hover);--cap-ink:#fff}
+.btn.ghost{--cap:var(--fill);--cap-hover:var(--fill-2);--cap-ink:var(--sig-text)}
+.btn.dark{--cap:var(--ink);--cap-hover:var(--ink-2);--cap-ink:var(--ground)}
+:root[data-theme="dark"] .btn.ghost{--cap-ink:#6CB6FF}
+
+/* ---------- page transitions ----------
+   Browsers with cross-document View Transitions animate natively: the masthead
+   stays put and the pipeline card morphs into the pipeline page's run card.
+   Others get the veil below, driven by assets/js/transition.js. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.22s var(--ease) both vt-out}
+::view-transition-new(root){animation:.4s var(--ease) both vt-in}
+::view-transition-group(journey){animation-duration:.45s;animation-timing-function:var(--ease)}
+@keyframes vt-out{to{opacity:0;transform:scale(.985)}}
+@keyframes vt-in{from{opacity:0;transform:scale(1.01)}}
+html::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;background:var(--ground);opacity:0;transition:opacity .5s var(--ease)}
+html.pg-pre::after{opacity:1;transition:none}
+html.pg-leaving::after{opacity:1;transition:opacity .24s ease}
+html.pg-done::after{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  html::after{display:none}
+}
+/* Reduce Transparency: every material becomes solid, no blur */
+@media (prefers-reduced-transparency:reduce){
+  :root{--mat:#FFFFFF;--glass:#FFFFFF}
+  :root[data-theme="dark"]{--mat:#1C1C1E;--glass:#2C2C2E}
+  body::before{display:none}
+  .top,.mat{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* Increase Contrast: near-solid surfaces with a defined edge, stronger secondary text */
+@media (prefers-contrast:more){
+  :root{--mat:#FFFFFF;--glass:#FFFFFF;--mat-line:rgba(0,0,0,.45);--glass-edge:rgba(0,0,0,.45);--ink-2:#1D1D1F;--ink-3:#424245;--sig-text:#0050A8}
+  :root[data-theme="dark"]{--mat:#1C1C1E;--glass:#2C2C2E;--mat-line:rgba(255,255,255,.5);--glass-edge:rgba(255,255,255,.5);--ink-2:#F5F5F7;--ink-3:#D1D1D6}
+}
+@media (forced-colors:active){.top,.mat{border:1px solid CanvasText}}

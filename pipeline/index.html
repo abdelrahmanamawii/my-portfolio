@@ -5,57 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Client Data Pipeline</title>
 <meta name="description" content="A 28-step daily data pipeline that rebuilds a 254,000-client, 140-column view of a debt-relief business from a production database, phone system, texts, a mobile app and surveys. Built and run by Abdelrahman Amawi.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="canonical" href="https://abdelrahmanamawii.github.io/my-portfolio/pipeline/">
+<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abdelrahman Amawi">
+<meta property="og:title" content="Client data pipeline: one file the business runs on">
+<meta property="og:description" content="A 28-step daily pipeline joining six source systems into one row per client, built and run by Abdelrahman Amawi.">
+<meta property="og:url" content="https://abdelrahmanamawii.github.io/my-portfolio/pipeline/">
+<meta property="og:image" content="https://abdelrahmanamawii.github.io/my-portfolio/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/css/base.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121A2B'/%3E%3Cpath d='M16 5v22' stroke='%238A94A6' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='3.5' fill='%23F0643A'/%3E%3Ccircle cx='16' cy='22' r='3.5' fill='%23ECEEF1'/%3E%3C/svg%3E">
 <style>
-:root{
-  color-scheme: light;
-  --ground:hsl(225,60%,99%); --paper:#FFFFFF; --tone:#ECEFF6; --tone-2:#D9DEE9;
-  --ink:#10141B; --ink-2:#434B59; --ink-3:#5F6878;
-  --field:#121A2B; --field-2:#1D2840; --on-field:#EEF1F6; --on-field-2:#A9B3C6;
-  --sig:#F0643A; --sig-text:#B23D17; --sig-soft:#FBE1D7;
-  --line:#AEB6C3; --grid:#D6DBE2; --muted-mark:#8A94A6;
-  --display:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
-  --read:"Source Serif 4",Georgia,serif;
-  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-  --gut:clamp(16px,4.5vw,64px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    color-scheme: dark;
-    --ground:hsl(225,28%,12%); --paper:hsl(225,29%,16%); --tone:hsl(225,25%,21%); --tone-2:hsl(225,22%,27%);
-    --ink:#E9EDF3; --ink-2:#A9B3C4; --ink-3:#8590A3;
-    --field:#070B13; --field-2:#141C2C; --on-field:#EEF1F6; --on-field-2:#9BA6BA;
-    --sig:#F57A54; --sig-text:#FF9B7A; --sig-soft:#3A1E15;
-    --line:#3A4558; --grid:#232C3C; --muted-mark:#6F7A8D;
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme: dark;
-  --ground:hsl(225,28%,12%); --paper:hsl(225,29%,16%); --tone:hsl(225,25%,21%); --tone-2:hsl(225,22%,27%);
-  --ink:#E9EDF3; --ink-2:#A9B3C4; --ink-3:#8590A3;
-  --field:#070B13; --field-2:#141C2C; --on-field:#EEF1F6; --on-field-2:#9BA6BA;
-  --sig:#F57A54; --sig-text:#FF9B7A; --sig-soft:#3A1E15;
-  --line:#3A4558; --grid:#232C3C; --muted-mark:#6F7A8D;
-}
 *{box-sizing:border-box}
 html{scrollbar-color:var(--ink-3) var(--ground);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 ::selection{background:var(--sig);color:#10141B}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 16px/1.5 var(--display);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body.locked{overflow:hidden}
-/* Background matched to the main portfolio (same gradients, light and dark) */
-body{background:
-  radial-gradient(circle at 8% 0%, rgba(99,133,255,0.30) 0%, rgba(99,133,255,0.16) 22%, rgba(99,133,255,0.06) 40%, transparent 58%),
-  radial-gradient(circle at 100% 15%, rgba(167,139,250,0.26) 0%, rgba(167,139,250,0.14) 24%, rgba(167,139,250,0.05) 42%, transparent 60%),
-  radial-gradient(ellipse at 15% 100%, rgba(255,183,140,0.22) 0%, rgba(255,183,140,0.11) 26%, rgba(255,183,140,0.04) 46%, transparent 65%),
-  var(--ground);background-attachment:fixed}
-:root[data-theme="dark"] body{background:
-  radial-gradient(circle at 5% 0%, rgba(130,143,255,0.30) 0%, rgba(110,120,230,0.15) 22%, rgba(94,106,210,0.05) 40%, transparent 58%),
-  radial-gradient(circle at 100% 20%, rgba(94,106,210,0.24) 0%, rgba(94,106,210,0.12) 24%, rgba(94,106,210,0.04) 42%, transparent 60%),
-  radial-gradient(ellipse at 15% 100%, rgba(190,198,220,0.16) 0%, rgba(170,180,210,0.08) 26%, rgba(170,180,210,0.03) 46%, transparent 65%),
-  var(--ground);background-attachment:fixed}
 [hidden]{display:none!important}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
 :focus-visible{outline:3px solid var(--sig);outline-offset:3px;border-radius:4px}
@@ -65,7 +34,7 @@ p{margin:0}
 code,.mono{font-family:var(--mono);font-size:.88em}
 .g{padding-inline:var(--gut)}
 .inner{max-width:1240px;margin:0 auto}
-.num{font-variant-numeric:tabular-nums}
+.num b,.num strong,.num .big{font-variant-numeric:tabular-nums}
 section[id]{scroll-margin-top:72px}
 .read{font:400 clamp(17px,1.3vw,19px)/1.6 var(--read);color:var(--ink-2);max-width:62ch}
 .read b{color:var(--ink);font-weight:600}
@@ -73,19 +42,8 @@ h2.big{font-size:clamp(36px,4.6vw,64px);line-height:.98;font-weight:820;letter-s
 .take{font:400 clamp(18px,1.5vw,21px)/1.5 var(--read);color:var(--ink);max-width:56ch;margin-top:14px}
 
 /* ---------- header ---------- */
-.head{position:sticky;top:0;z-index:20;background:transparent;transition:box-shadow .2s,background-color .2s}
-.head.scrolled{background:var(--ground);box-shadow:0 10px 24px -20px rgba(16,20,27,.6)}
-.top{display:flex;align-items:center;gap:12px 22px;padding-block:12px}
-.me{font-weight:760;font-size:17px;text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
-@media (max-width:480px){.me{font-size:15px}.top nav a{padding:7px 9px;font-size:14px}}
-.top nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.top nav::-webkit-scrollbar{display:none}
-.top nav a{white-space:nowrap;text-decoration:none;color:var(--ink-2);font-size:15px;font-weight:560;padding:7px 12px;border-radius:999px}
-.top nav a:hover{background:var(--tone);color:var(--ink)}
 .back{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .back svg{width:14px;height:14px}
-.theme{border:0;background:var(--tone);border-radius:999px;width:36px;height:36px;display:grid;place-items:center;flex:none}
-.theme svg{width:17px;height:17px}
 @media (max-width:760px){.top nav .hide-s{display:none}}
 
 /* ---------- hero (field) ---------- */
@@ -302,21 +260,40 @@ h2.big{font-size:clamp(36px,4.6vw,64px);line-height:.98;font-weight:820;letter-s
 .foot .btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--ground);text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:700}
 .foot .btn svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-/* ---------- smooth page-to-page transition (portfolio <-> pipeline) ----------
-   A veil in the page colour fades over the page instead of fading the page itself:
-   fading the page (opacity) switches off every frosted-glass blur until the fade ends, so the glass would snap in.
-   The veil only starts opaque when the script below can lift it, and is removed entirely once done. */
-html::after{content:"";position:fixed;inset:0;z-index:9999;pointer-events:none;background:var(--ground);opacity:0;transition:opacity .65s cubic-bezier(.2,.7,.2,1)}
-html.pg-pre::after{opacity:1;transition:none}
-html.pg-leaving::after{opacity:1;transition:opacity .28s ease}
-html.pg-done::after{display:none}
-main{transition:transform .75s cubic-bezier(.2,.7,.2,1)}
-html.pg-pre main{transform:translateY(14px)}
-html.pg-leaving main{transform:translateY(-8px);transition-duration:.28s;transition-timing-function:ease}
-@media (prefers-reduced-motion:reduce){html::after{display:none}main{transition:none}}
-</style>
-<script>try{if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))document.documentElement.classList.add("pg-pre")}catch(e){}</script>
-<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("selected-theme")==="dark"?"dark":"light")}catch(e){document.documentElement.setAttribute("data-theme","light")}</script>
+/* ---------- Glass overrides (shared look with the portfolio) ---------- */
+.top nav a{padding:8px 12px}
+@media (max-width:760px){.top nav{overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar{display:none}}
+@media (max-width:600px){.top nav a:not(.back){display:none}.top nav{overflow:visible}}
+.top nav a.back{color:var(--sig-text)}
+::selection{background:color-mix(in srgb,var(--sig) 28%,transparent);color:inherit}
+body{background:var(--ground);font:400 17px/1.47 var(--read)}
+h1,h2,h3,h4{font-weight:700}
+.hero h1{font-weight:700;letter-spacing:-.032em;line-height:1.02}
+h2.big{font-weight:700;letter-spacing:-.032em;line-height:1.04}
+.or-t,.story h3,.stage h3,.p-head h2{font-weight:700}
+.srcs .sn,.step .lab .tt{font-weight:600}
+.facts b,.chips b{font-weight:700}
+.meter .big{font-weight:700;letter-spacing:-.035em}
+:root:not([data-theme="dark"]) .hero .hero-grid{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 1px 0 #fff,var(--lift)}
+:root[data-theme="dark"] .hero .hero-grid{background:rgba(28,28,30,.7);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08),var(--lift)}
+.runcard{view-transition-name:journey}
+:root[data-theme="dark"] .runcard,:root[data-theme="dark"] .onerow{background:var(--paper)}
+.meter,.s-vis{box-shadow:inset 0 0 0 .5px var(--mat-line),var(--lift)}
+.cell.id{color:#fff}
+.story .open,.foot .btn{border-radius:999px;min-height:44px;padding:0 20px;background:var(--sig-fill);color:#fff;font-weight:500;transition:transform .1s ease-out,opacity .1s ease-out,background-color .2s}
+.story .open:hover,.foot .btn:hover{background:var(--sig-fill-hover)}
+.story .open:active,.foot .btn:active{transform:scale(.97);opacity:.85}
+.navbtn,.x{transition:transform .1s ease-out}
+.navbtn:active,.x:active{transform:scale(.96)}
+.srcs button:active{transform:scale(.98)}
+@media (prefers-reduced-transparency:reduce){.hero .hero-grid,.srcs button,.step .lab{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--paper)!important}}</style>
+<script>
+(function(){var d=document.documentElement,s=null;
+try{s=localStorage.getItem("selected-theme")}catch(e){}
+var dark=s==="dark";
+d.setAttribute("data-theme",dark?"dark":"light");
+try{if(!("CSSViewTransitionRule" in window)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("pg-pre")}catch(e){}})();
+</script>
 </head>
 <body>
 <header class="head" id="head"><div class="g"><div class="inner top">
@@ -325,7 +302,7 @@ html.pg-leaving main{transform:translateY(-8px);transition-duration:.28s;transit
     <a href="#map">The map</a><a href="#stories">Stories</a><a class="hide-s" href="#proof">How it's proven</a>
     <a class="back" href="../"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Portfolio</a>
   </nav>
-  <button class="theme" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  <button class="theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
 </div></div></header>
 
 <main>
@@ -471,8 +448,8 @@ html.pg-leaving main{transform:translateY(-8px);transition-duration:.28s;transit
   </div>
   <div class="p-body" id="p-body"></div>
   <div class="p-foot">
-    <button class="navbtn" id="p-prev" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>
-    <button class="navbtn" id="p-next" type="button"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="navbtn" id="p-prev" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Previous step</span></button>
+    <button class="navbtn" id="p-next" type="button"><span>Next step</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </aside>
 
@@ -635,9 +612,12 @@ var root = document.documentElement;
 /* Shares the main portfolio's saved choice ("selected-theme": "dark" or "light"); light by default */
 var saved = null;
 try { saved = localStorage.getItem("selected-theme"); } catch(e) {}
-root.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
+var prefersDark = !!window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+root.setAttribute("data-theme", saved === "dark" || (saved !== "light" && prefersDark) ? "dark" : "light");
+function syncSwitch(){ $("#theme").setAttribute("aria-checked", root.getAttribute("data-theme") === "dark" ? "true" : "false"); }
+syncSwitch();
 $("#theme").addEventListener("click", function(){
-  var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", next);
+  var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", next); syncSwitch();
   try { localStorage.setItem("selected-theme", next); } catch(e) {}
   drawAll();
 });
@@ -899,26 +879,6 @@ drawAll();
 var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(function(){ layoutCurve(); drawAll(); if (openN) $$("#p-body .chart").forEach(function(c){ CH[c.dataset.chart](c); }); }, 150); });
 })();
 </script>
-<script>
-/* Fade the page out before moving between the portfolio and the pipeline page */
-(function(){
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.addEventListener("click", function(e){
-    if (reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest("a[href]"); if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
-    var u; try { u = new URL(a.href, location.href); } catch(err){ return; }
-    if (u.origin !== location.origin || u.pathname === location.pathname || /\.(pdf|png|jpe?g|docx?|xlsx?)$/i.test(u.pathname)) return;
-    e.preventDefault();
-    clearTimeout(doneT); root.classList.remove("pg-done"); void root.offsetWidth; root.classList.add("pg-leaving");
-    setTimeout(function(){ location.href = u.href; }, 280);
-  });
-  /* reveal: fade in on arrival (and undo the fade-out when Back restores the page from cache) */
-  var root = document.documentElement, doneT;
-  function show(){ root.classList.remove("pg-pre", "pg-leaving"); clearTimeout(doneT); doneT = setTimeout(function(){ root.classList.add("pg-done"); }, 900); }
-  requestAnimationFrame(function(){ requestAnimationFrame(show); });
-  setTimeout(show, 400);
-  window.addEventListener("pageshow", show);
-})();
-</script>
+<script src="../assets/js/transition.js" defer></script>
 </body>
 </html>
